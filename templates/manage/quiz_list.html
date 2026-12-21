@@ -1,0 +1,10 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Quizzes{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Quizzes</h1><p>One final quiz per course.</p></div></div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Course</th><th>Quiz</th><th class="text-center">Questions</th><th class="text-center">Attempts</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for c in courses %}<tr><td>{{ c.title }}</td><td>{% if c.quiz %}{{ c.quiz.title }}{% else %}<span class="text-muted">—</span>{% endif %}</td><td class="text-center">{% if c.quiz %}{{ c.question_count }}{% else %}—{% endif %}</td><td class="text-center">{% if c.quiz %}{{ c.attempt_count }}{% else %}—{% endif %}</td>
+    <td>{% if c.quiz %}<span class="badge text-bg-{% if c.quiz.is_published %}success{% else %}warning{% endif %}">{% if c.quiz.is_published %}Published{% else %}Unpublished{% endif %}</span>{% else %}<span class="badge text-bg-secondary">No quiz</span>{% endif %}</td>
+    <td class="text-end text-nowrap">{% if c.quiz %}<a class="btn btn-sm btn-outline-primary" href="{% url 'assessments:manage_questions' c.quiz.pk %}">Questions</a> <a class="btn btn-sm btn-outline-secondary" href="{% url 'assessments:manage_edit' c.pk %}">Settings</a>{% else %}<a class="btn btn-sm btn-primary" href="{% url 'assessments:manage_edit' c.pk %}">Create quiz</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6"><div class="empty border-0">Create a course first.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

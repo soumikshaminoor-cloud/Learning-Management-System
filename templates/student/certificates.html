@@ -1,0 +1,16 @@
+{% extends base_layout %}
+{% block title %}My certificates{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My certificates</h1><p>Download or share your achievements. Anyone can verify them by ID.</p></div><a class="btn btn-outline-secondary" href="{% url 'certificates:verify_form' %}"><i class="bi bi-patch-check me-1"></i>Verification page</a></div>
+{% for a in pending %}<div class="alert alert-warning d-flex justify-content-between align-items-center">
+  <span>You passed <strong>{{ a.quiz.course.title }}</strong>, but the certificate has not been generated yet.</span>
+  <form method="post" action="{% url 'certificates:generate' a.quiz.course_id %}">{% csrf_token %}<button class="btn btn-sm btn-warning">Generate now</button></form></div>{% endfor %}
+<div class="row g-3">
+  {% for c in certificates %}<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+    <div class="d-flex align-items-center gap-3 mb-3"><div class="feature-icon mb-0"><i class="bi bi-award"></i></div><div><div class="fw-semibold">{{ c.course.title }}</div><div class="small text-muted">Issued {{ c.issue_date|date:"d M Y" }}</div></div></div>
+    <dl class="small mb-3"><dt class="text-muted fw-normal">Certificate ID</dt><dd><code>{{ c.certificate_id }}</code></dd><dt class="text-muted fw-normal">Score</dt><dd class="mb-0">{{ c.quiz_attempt.percentage|floatformat:0 }}%</dd></dl>
+    <div class="d-flex gap-2"><a class="btn btn-primary btn-sm" href="{% url 'certificates:download' c.certificate_id %}"><i class="bi bi-download me-1"></i>Download PDF</a><a class="btn btn-outline-secondary btn-sm" href="{% url 'certificates:verify' c.certificate_id %}">Verify</a></div>
+  </div></div></div>
+  {% empty %}{% if not pending %}<div class="col-12"><div class="empty"><i class="bi bi-award"></i>No certificates yet. Complete a course and pass its quiz to earn one.</div></div>{% endif %}{% endfor %}
+</div>
+{% endblock %}

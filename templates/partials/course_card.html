@@ -1,0 +1,19 @@
+{% load lms_extras %}
+<article class="card course-card">
+  <a href="{% url 'courses:detail' course.slug %}" tabindex="-1" aria-hidden="true">{% include "partials/thumb.html" %}</a>
+  <div class="card-body">
+    <div><span class="badge text-bg-info">{{ course.get_category_display }}</span></div>
+    <h3 class="h6 mb-0"><a class="text-reset text-decoration-none stretched-link-none" href="{% url 'courses:detail' course.slug %}">{{ course.title }}</a></h3>
+    <p class="small text-muted clamp-2 mb-1">{{ course.summary }}</p>
+    <div class="meta"><span><i class="bi bi-clock me-1"></i>{{ course.duration|duration_fmt }}</span>
+      <span><i class="bi bi-collection-play me-1"></i>{{ course.lesson_count|default:0 }} lesson{{ course.lesson_count|default:0|pluralize }}</span>
+      <span><i class="bi bi-person me-1"></i>{{ course.instructor_name }}</span></div>
+    <div class="actions">
+      {% if course.pk in enrolled_ids %}<a class="btn btn-sm btn-primary" href="{% url 'enrollments:learn' course.slug %}">Continue learning</a>
+      {% elif user.is_authenticated and not user.is_lms_admin %}
+        <form method="post" action="{% url 'enrollments:enroll' course.slug %}">{% csrf_token %}<button class="btn btn-sm btn-primary">Enroll now</button></form>
+      {% elif not user.is_authenticated %}<a class="btn btn-sm btn-primary" href="{% url 'accounts:login' %}?next={{ course.get_absolute_url|urlencode }}">Enroll now</a>{% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'courses:detail' course.slug %}">View details</a>
+    </div>
+  </div>
+</article>

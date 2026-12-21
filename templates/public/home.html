@@ -1,0 +1,32 @@
+{% extends base_layout %}{% load lms_extras %}
+{% block title %}Cybersecurity awareness training{% endblock %}
+{% block content %}
+<section class="hero mb-4">
+  <span class="badge text-bg-info mb-3"><i class="bi bi-shield-check me-1"></i>Security awareness for everyone</span>
+  <h1>Build a human firewall.</h1>
+  <p class="lead my-3">Short, practical courses on phishing, passwords, data protection and more. Learn at your own pace, pass the final quiz and earn a certificate anyone can verify.</p>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-accent btn-lg" href="{% if user.is_authenticated %}{% url 'dashboard:redirect' %}{% else %}{% url 'accounts:register' %}{% endif %}">{% if user.is_authenticated %}Go to my dashboard{% else %}Start learning{% endif %}</a>
+    <a class="btn btn-outline-light btn-lg" href="{% url 'courses:list' %}">Browse courses</a>
+  </div>
+</section>
+
+<section class="row g-3 mb-5">
+  <div class="col-6 col-lg-3">{% include "partials/stat_card.html" with icon="bi-journal-richtext" value=stats.courses label="Published courses" %}</div>
+  <div class="col-6 col-lg-3">{% include "partials/stat_card.html" with icon="bi-collection-play" tone="cyan" value=stats.lessons label="Lessons" %}</div>
+  <div class="col-6 col-lg-3">{% include "partials/stat_card.html" with icon="bi-people" tone="green" value=stats.learners label="Learners" %}</div>
+  <div class="col-6 col-lg-3">{% include "partials/stat_card.html" with icon="bi-award" tone="amber" value=stats.certificates label="Certificates issued" %}</div>
+</section>
+
+<section class="row g-4 mb-5">
+  <div class="col-md-4"><div class="feature-icon"><i class="bi bi-mortarboard"></i></div><h3 class="h5">Learn by doing</h3><p class="text-muted">Bite-sized lessons with video, reading and downloadable resources. Your progress is saved automatically.</p></div>
+  <div class="col-md-4"><div class="feature-icon"><i class="bi bi-patch-check"></i></div><h3 class="h5">Prove it</h3><p class="text-muted">A graded final quiz unlocks when you finish the lessons. Pass it and your certificate is generated instantly.</p></div>
+  <div class="col-md-4"><div class="feature-icon"><i class="bi bi-qr-code-scan"></i></div><h3 class="h5">Verifiable</h3><p class="text-muted">Every certificate carries a unique ID and QR code so employers can confirm it is genuine.</p></div>
+</section>
+
+<div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h4 mb-0">Latest courses</h2><a href="{% url 'courses:list' %}">View all <i class="bi bi-arrow-right"></i></a></div>
+<div class="row g-3">
+  {% for course in courses %}<div class="col-md-6 col-lg-4">{% include "partials/course_card.html" %}</div>
+  {% empty %}<div class="col-12"><div class="empty"><i class="bi bi-journal-x"></i>No courses have been published yet. Please check back soon.</div></div>{% endfor %}
+</div>
+{% endblock %}

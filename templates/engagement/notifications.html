@@ -1,0 +1,13 @@
+{% extends base_layout %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p>Assignments, quiz results, certificates and badges.</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-sm {% if filter != 'unread' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?">All</a><a class="btn btn-sm {% if filter == 'unread' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?filter=unread">Unread</a>
+    <form method="post" action="{% url 'engagement:notifications_read_all' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Mark all read</button></form></div></div>
+<div class="card"><div class="list-group list-group-flush">
+  {% for n in page %}<a class="list-group-item list-group-item-action bg-transparent d-flex gap-3 {% if not n.is_read %}notif-unread{% endif %}" href="{% url 'engagement:notification_open' n.pk %}">
+    <i class="bi {% if n.kind == 'certificate' %}bi-award{% elif n.kind == 'badge' %}bi-stars{% elif n.kind == 'quiz' %}bi-patch-question{% elif n.kind == 'assignment' %}bi-send-check{% elif n.kind == 'reminder' %}bi-alarm{% else %}bi-info-circle{% endif %} fs-5 text-info"></i>
+    <div class="flex-grow-1"><div class="{% if not n.is_read %}fw-semibold{% endif %}">{{ n.title }}</div>{% if n.message %}<div class="small text-muted">{{ n.message }}</div>{% endif %}</div><span class="small text-muted text-nowrap">{{ n.created_at|timesince }} ago</span></a>
+  {% empty %}<div class="empty border-0"><i class="bi bi-bell-slash"></i>You’re all caught up.</div>{% endfor %}</div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

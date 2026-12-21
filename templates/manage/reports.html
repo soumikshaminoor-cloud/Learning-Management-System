@@ -1,0 +1,21 @@
+{% extends "layouts/admin.html" %}{% load static %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>LMS reports</h1><p>Completion, quiz performance and activity across all courses.</p></div><a class="btn btn-outline-primary" href="{% url 'dashboard:reports_export' %}"><i class="bi bi-filetype-csv me-1"></i>Export course report</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">{% include "partials/stat_card.html" with icon="bi-people" value=totals.users label="Learners" %}</div>
+  <div class="col-md-4">{% include "partials/stat_card.html" with icon="bi-check2-square" tone="green" value=totals.lessons_completed label="Lessons completed" %}</div>
+  <div class="col-md-4">{% include "partials/stat_card.html" with icon="bi-patch-question" tone="amber" value=totals.attempts label="Quiz attempts" %}</div></div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Lessons completed, last 30 days</div><div class="card-body" style="height:260px"><canvas id="cLessons"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Completion rate by course (%)</div><div class="card-body" style="height:260px"><canvas id="cCompletion"></canvas></div></div></div>
+  <div class="col-lg-2"><div class="card h-100"><div class="card-header">Quiz outcomes</div><div class="card-body" style="height:260px"><canvas id="cQuiz"></canvas></div></div></div></div>
+<div class="card"><div class="card-header">Course performance</div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Course</th><th class="text-center">Enrolled</th><th class="text-center">Completed</th><th class="text-center">Completion</th><th class="text-center">Attempts</th><th class="text-center">Avg score</th><th class="text-center">Pass rate</th><th class="text-center">Certificates</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td><a href="{% url 'courses:manage_detail' r.course.pk %}">{{ r.course.title }}</a></td><td class="text-center">{{ r.enrolled }}</td><td class="text-center">{{ r.completed }}</td><td class="text-center">{{ r.completion_rate }}%</td><td class="text-center">{{ r.attempts }}</td><td class="text-center">{% if r.avg_score is not None %}{{ r.avg_score|floatformat:1 }}%{% else %}—{% endif %}</td><td class="text-center">{% if r.pass_rate is not None %}{{ r.pass_rate }}%{% else %}—{% endif %}</td><td class="text-center">{{ r.certificates }}</td></tr>
+  {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No courses yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+{% block extra_js %}{% load static %}
+{{ chart_lessons|json_script:"d-lessons" }}{{ chart_completion|json_script:"d-completion" }}{{ chart_quiz|json_script:"d-quiz" }}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script><script src="{% static 'js/charts.js' %}"></script>
+<script>dlmsChart("cLessons","d-lessons","line",{label:"Lessons"});dlmsChart("cCompletion","d-completion","bar",{label:"Completion %",max:100});dlmsChart("cQuiz","d-quiz","doughnut");</script>
+{% endblock %}

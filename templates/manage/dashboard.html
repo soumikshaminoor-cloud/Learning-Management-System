@@ -1,0 +1,33 @@
+{% extends "layouts/admin.html" %}{% load static %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Admin dashboard</h1><p>Live figures from the database.</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="{% url 'groups:add' %}"><i class="bi bi-diagram-3 me-1"></i>New group</a><a class="btn btn-primary" href="{% url 'courses:manage_add' %}"><i class="bi bi-plus-lg me-1"></i>New course</a></div></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-2">{% include "partials/stat_card.html" with icon="bi-people" value=cards.users label="Registered users" %}</div>
+  <div class="col-6 col-xl-2">{% include "partials/stat_card.html" with icon="bi-journal-richtext" tone="cyan" value=cards.courses label="Courses" %}</div>
+  <div class="col-6 col-xl-2">{% include "partials/stat_card.html" with icon="bi-person-check" tone="amber" value=cards.enrollments label="Enrollments" %}</div>
+  <div class="col-6 col-xl-2">{% include "partials/stat_card.html" with icon="bi-activity" value=cards.active label="Active learners (30d)" %}</div>
+  <div class="col-6 col-xl-2">{% include "partials/stat_card.html" with icon="bi-check2-circle" tone="green" value=cards.completed label="Completed courses" %}</div>
+  <div class="col-6 col-xl-2">{% include "partials/stat_card.html" with icon="bi-award" tone="cyan" value=cards.certificates label="Certificates issued" %}</div>
+</div>
+{% if draft_courses %}<div class="alert alert-warning py-2"><i class="bi bi-pencil-square me-1"></i>{{ draft_courses }} course{{ draft_courses|pluralize }} still unpublished. <a class="alert-link" href="{% url 'courses:manage_list' %}?state=draft">Review drafts</a></div>{% endif %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Enrollments, last 6 months</div><div class="card-body" style="height:260px"><canvas id="cEnroll"></canvas></div></div></div>
+  <div class="col-lg-3"><div class="card h-100"><div class="card-header">Enrollment status</div><div class="card-body" style="height:260px"><canvas id="cStatus"></canvas></div></div></div>
+  <div class="col-lg-3"><div class="card h-100"><div class="card-header">Most popular courses</div><div class="card-body" style="height:260px"><canvas id="cCourses"></canvas></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header d-flex justify-content-between">Newest users<a class="small" href="{% url 'accounts:user_list' %}">All</a></div><ul class="list-group list-group-flush">
+    {% for u in recent_users %}<li class="list-group-item bg-transparent"><a href="{% url 'accounts:user_detail' u.pk %}">{{ u.display_name }}</a><div class="small text-muted">{{ u.date_joined|timesince }} ago</div></li>{% empty %}<li class="list-group-item bg-transparent text-muted">No learners yet.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header d-flex justify-content-between">Recent enrollments<a class="small" href="{% url 'enrollments:manage_list' %}">All</a></div><ul class="list-group list-group-flush">
+    {% for e in recent_enrollments %}<li class="list-group-item bg-transparent">{{ e.user.display_name }} <span class="text-muted">→</span> {{ e.course.title }}<div class="small text-muted">{{ e.enrolled_at|timesince }} ago{% if e.was_assigned %} · assigned{% endif %}</div></li>{% empty %}<li class="list-group-item bg-transparent text-muted">No enrollments yet.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header d-flex justify-content-between">Recent quiz attempts<a class="small" href="{% url 'assessments:manage_results' %}">All</a></div><ul class="list-group list-group-flush">
+    {% for a in recent_attempts %}<li class="list-group-item bg-transparent d-flex justify-content-between"><span><a href="{% url 'assessments:manage_attempt' a.pk %}">{{ a.user.display_name }}</a><span class="small text-muted d-block">{{ a.quiz.course.title }}</span></span><span class="badge align-self-center text-bg-{% if a.is_passed %}success{% else %}danger{% endif %}">{{ a.percentage|floatformat:0 }}%</span></li>{% empty %}<li class="list-group-item bg-transparent text-muted">No attempts yet.</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}
+{% block extra_js %}{% load static %}
+{{ chart_enrollments|json_script:"d-enroll" }}{{ chart_status|json_script:"d-status" }}{{ chart_courses|json_script:"d-courses" }}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script><script src="{% static 'js/charts.js' %}"></script>
+<script>dlmsChart("cEnroll","d-enroll","line",{label:"Enrollments"});dlmsChart("cStatus","d-status","doughnut");dlmsChart("cCourses","d-courses","bar",{label:"Enrollments"});</script>
+{% endblock %}

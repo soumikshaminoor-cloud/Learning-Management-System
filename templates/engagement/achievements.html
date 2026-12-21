@@ -1,0 +1,14 @@
+{% extends base_layout %}
+{% block title %}Achievements{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Achievements</h1><p>Earn XP and badges as you learn.</p></div></div>
+<div class="row g-4 mb-4"><div class="col-lg-5"><div class="card h-100"><div class="card-body">
+  <div class="d-flex align-items-center gap-3 mb-3"><div class="score-ring" style="width:96px;height:96px;--p:{{ level.percent }}"><div style="width:74px;height:74px;font-size:1.5rem">{{ level.level }}</div></div>
+    <div><div class="text-muted small">Level {{ level.level }}</div><div class="h3 mb-0">{{ level.xp }} XP</div>{% if rank %}<span class="badge text-bg-info">Leaderboard rank #{{ rank }}</span>{% endif %}</div></div>
+  {% include "partials/progress.html" with percent=level.percent %}<div class="small text-muted mt-1">{{ level.into }}/{{ level.next_at }} XP to the next level</div></div></div></div>
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header">Recent XP</div><ul class="list-group list-group-flush">
+    {% for ev in history %}<li class="list-group-item bg-transparent d-flex justify-content-between"><span>{{ ev.description|default:ev.kind }}<span class="small text-muted d-block">{{ ev.created_at|timesince }} ago</span></span><span class="badge text-bg-info align-self-center">+{{ ev.points }}</span></li>
+    {% empty %}<li class="list-group-item bg-transparent text-muted text-center py-4">Complete a lesson to earn your first XP.</li>{% endfor %}</ul></div></div></div>
+<h2 class="h5 mb-3">Badges</h2>
+<div class="row g-3">{% for b in badges %}<div class="col-6 col-md-4 col-xl-2"><div class="card badge-tile {% if not b.earned %}locked{% endif %}"><div class="ico"><i class="bi {{ b.icon }}"></i></div><div class="fw-semibold small">{{ b.name }}</div><div class="small text-muted">{{ b.description }}</div>{% if b.earned %}<div class="small text-success mt-1">Earned {{ b.earned.awarded_at|date:"d M Y" }}</div>{% endif %}</div></div>{% endfor %}</div>
+{% endblock %}

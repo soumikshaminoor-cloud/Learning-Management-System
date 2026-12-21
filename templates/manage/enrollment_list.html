@@ -1,0 +1,16 @@
+{% extends "layouts/admin.html" %}{% load lms_extras %}
+{% block title %}Enrollments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Enrollments</h1><p>Every enrollment, self-service or assigned.</p></div><a class="btn btn-primary" href="{% url 'enrollments:manage_assign' %}"><i class="bi bi-person-plus me-1"></i>Enroll / assign</a></div>
+<form class="card card-body mb-3" method="get"><div class="row g-2"><div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Learner name or email" aria-label="Learner"></div>
+  <div class="col-md-3"><select class="form-select" name="course" aria-label="Course"><option value="">All courses</option>{% for c in courses %}<option value="{{ c.pk }}" {% if course_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">Any status</option>{% for v, l in statuses %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div><div class="col-md-2 d-grid"><button class="btn btn-primary">Filter</button></div></div></form>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Learner</th><th>Course</th><th>Enrolled</th><th style="min-width:130px">Progress</th><th>Status</th><th>Source</th><th></th></tr></thead><tbody>
+  {% for e in page.object_list %}<tr><td><a href="{% url 'accounts:user_detail' e.user.pk %}">{{ e.user.display_name }}</a></td><td><a href="{% url 'courses:manage_detail' e.course.pk %}">{{ e.course.title }}</a></td><td>{{ e.enrolled_at|date:"d M Y" }}</td>
+    <td>{% include "partials/progress.html" with percent=e.percent %}<div class="small text-muted">{{ e.percent }}% · {{ e.done_lessons }}/{{ e.total_lessons }}</div></td><td><span class="badge text-bg-{{ e.display_status|status_badge }}">{{ e.display_status }}</span>{% if e.completed_at %}<div class="small text-muted">{{ e.completed_at|date:"d M Y" }}</div>{% endif %}</td>
+    <td>{% if e.assigned_by %}<span class="badge text-bg-info">Assigned</span><div class="small text-muted">by {{ e.assigned_by.display_name }}</div>{% else %}<span class="text-muted small">Self-enrolled</span>{% endif %}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-danger" href="{% url 'enrollments:manage_remove' e.pk %}">Remove</a></td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty border-0"><i class="bi bi-person-x"></i>No enrollments match.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

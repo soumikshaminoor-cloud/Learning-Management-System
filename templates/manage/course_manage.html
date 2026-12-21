@@ -1,0 +1,48 @@
+{% extends "layouts/admin.html" %}{% load lms_extras %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'courses:manage_list' %}">Courses</a></li><li class="breadcrumb-item active">{{ course.title }}</li></ol></nav>
+<div class="page-head"><div><h1>{{ course.title }}</h1><p>{{ course.get_category_display }} · {{ course.duration|duration_fmt }} · {{ course.instructor_name }}
+  {% if course.is_archived %}<span class="badge text-bg-dark">Archived</span>{% elif course.is_published %}<span class="badge text-bg-success">Published</span>{% else %}<span class="badge text-bg-warning">Draft</span>{% endif %}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'courses:manage_edit' course.pk %}"><i class="bi bi-pencil me-1"></i>Edit details</a>
+    <a class="btn btn-outline-secondary" href="{% url 'courses:detail' course.slug %}"><i class="bi bi-eye me-1"></i>Preview</a>
+    {% if not course.is_archived %}<form method="post" action="{% url 'courses:manage_publish' course.pk %}">{% csrf_token %}<button class="btn btn-{% if course.is_published %}warning{% else %}success{% endif %}">{% if course.is_published %}Unpublish{% else %}Publish{% endif %}</button></form>{% endif %}
+    <form method="post" action="{% url 'courses:manage_archive' course.pk %}" data-confirm="{% if course.is_archived %}Restore this course?{% else %}Archive this course? It will be hidden from learners.{% endif %}">{% csrf_token %}<button class="btn btn-outline-dark">{% if course.is_archived %}Restore{% else %}Archive{% endif %}</button></form>
+    <a class="btn btn-outline-danger" href="{% url 'courses:manage_delete' course.pk %}"><i class="bi bi-trash"></i></a></div></div>
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="card mb-4"><div class="card-header d-flex justify-content-between align-items-center">Lessons ({{ lessons|length }})<a class="btn btn-sm btn-primary" href="{% url 'courses:lesson_add' course.pk %}"><i class="bi bi-plus-lg me-1"></i>Add lesson</a></div>
+      {% for l in lessons %}<div class="lesson-item"><span class="num">{{ l.order }}</span>
+        <div class="flex-grow-1"><div class="fw-semibold">{{ l.title }}</div><div class="small text-muted">{% if l.video_url %}<i class="bi bi-play-circle me-1"></i>video {% endif %}{% if l.content %}<i class="bi bi-text-paragraph ms-1 me-1"></i>text {% endif %}{% if l.resource_file %}<i class="bi bi-paperclip ms-1 me-1"></i>file{% endif %}{% if not l.is_required %} · <span class="badge text-bg-secondary">optional</span>{% endif %}</div></div>
+        <div class="d-flex gap-1">
+          {% if not forloop.first %}<form method="post" action="{% url 'courses:lesson_move' l.pk 'up' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" aria-label="Move up"><i class="bi bi-arrow-up"></i></button></form>{% endif %}
+          {% if not forloop.last %}<form method="post" action="{% url 'courses:lesson_move' l.pk 'down' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" aria-label="Move down"><i class="bi bi-arrow-down"></i></button></form>{% endif %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'courses:lesson_edit' l.pk %}">Edit</a><a class="btn btn-sm btn-outline-danger" href="{% url 'courses:lesson_delete' l.pk %}" aria-label="Delete lesson"><i class="bi bi-trash"></i></a></div></div>
+      {% empty %}<div class="empty border-0"><i class="bi bi-collection-play"></i>No lessons yet. Add the first one to get started.</div>{% endfor %}</div>
+
+    <div class="card mb-4"><div class="card-header d-flex justify-content-between align-items-center">Final quiz
+      {% if quiz %}<a class="btn btn-sm btn-primary" href="{% url 'assessments:manage_questions' quiz.pk %}">Manage questions</a>{% else %}<a class="btn btn-sm btn-primary" href="{% url 'assessments:manage_edit' course.pk %}">Create quiz</a>{% endif %}</div>
+      <div class="card-body">{% if quiz %}<div class="d-flex flex-wrap gap-3"><span class="badge text-bg-{% if quiz.is_published %}success{% else %}warning{% endif %}">{% if quiz.is_published %}Published{% else %}Unpublished{% endif %}</span><span>{{ quiz.question_count }} questions</span><span>{{ quiz.total_marks }} marks</span><span>pass {{ quiz.passing_percentage }}%</span><span>{% if quiz.maximum_attempts %}{{ quiz.maximum_attempts }} attempts{% else %}unlimited attempts{% endif %}</span></div>
+        {% else %}<span class="text-muted">No quiz yet. Without a published quiz learners cannot earn a certificate.</span>{% endif %}</div></div>
+
+    <div class="card"><div class="card-header d-flex justify-content-between align-items-center">Enrolled learners ({{ enrollments|length }})<a class="btn btn-sm btn-outline-primary" href="{% url 'enrollments:manage_assign' %}?course={{ course.pk }}">Enroll users</a></div>
+      <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Learner</th><th style="min-width:130px">Progress</th><th>Status</th></tr></thead><tbody>
+      {% for e in enrollments %}<tr><td><a href="{% url 'accounts:user_detail' e.user.pk %}">{{ e.user.display_name }}</a></td><td>{% include "partials/progress.html" with percent=e.percent %}<div class="small text-muted">{{ e.percent }}%</div></td><td><span class="badge text-bg-{{ e.display_status|status_badge }}">{{ e.display_status }}</span></td></tr>
+      {% empty %}<tr><td colspan="3" class="text-center text-muted py-4">Nobody is enrolled yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card mb-4"><div class="card-header">Course materials</div><ul class="list-group list-group-flush">
+      {% for m in materials %}<li class="list-group-item bg-transparent d-flex justify-content-between align-items-center"><a href="{% url 'courses:material_download' m.pk %}"><i class="bi bi-file-earmark me-1"></i>{{ m.title }}</a>
+        <form method="post" action="{% url 'courses:material_delete' m.pk %}" data-confirm="Remove this file?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Remove"><i class="bi bi-x-lg"></i></button></form></li>
+      {% empty %}<li class="list-group-item bg-transparent text-muted small">No materials uploaded.</li>{% endfor %}</ul>
+      <div class="card-body border-top"><form method="post" action="{% url 'courses:material_add' course.pk %}" enctype="multipart/form-data">{% csrf_token %}
+        <div class="mb-2"><input class="form-control form-control-sm" name="title" placeholder="Title" required></div><div class="mb-2"><input class="form-control form-control-sm" type="file" name="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" required></div>
+        <button class="btn btn-sm btn-primary">Upload</button><div class="form-text">PDF, Office or text files, up to 10 MB.</div></form></div></div>
+    <div class="card"><div class="card-header">Details</div><div class="card-body small">
+      <p class="mb-2">{{ course.description|truncatewords:40 }}</p>
+      <div class="text-muted">Lesson order: {% if course.enforce_lesson_order %}enforced{% else %}free{% endif %}</div>
+      {% if course.objectives_list %}<div class="mt-2 fw-semibold">Objectives</div><ul class="ps-3 mb-0">{% for o in course.objectives_list %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}</div></div>
+  </div>
+</div>
+{% endblock %}

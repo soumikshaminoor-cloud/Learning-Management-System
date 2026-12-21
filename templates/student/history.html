@@ -1,0 +1,9 @@
+{% extends base_layout %}
+{% block title %}Learning history{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Learning history</h1><p>Everything you have done, newest first.</p></div></div>
+<div class="card"><ul class="list-group list-group-flush">
+  {% for when, kind, icon, label, extra in page %}<li class="list-group-item bg-transparent d-flex gap-3 align-items-start"><i class="bi {{ icon }} fs-5 text-info"></i><div class="flex-grow-1">{{ label }}{% if extra %}<div class="small text-muted">{{ extra }}</div>{% endif %}</div><span class="small text-muted text-nowrap">{{ when|date:"d M Y, H:i" }}</span></li>
+  {% empty %}<li class="list-group-item bg-transparent text-center text-muted py-5">No activity yet.</li>{% endfor %}</ul></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

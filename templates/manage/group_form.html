@@ -1,0 +1,5 @@
+{% extends "layouts/admin.html" %}
+{% block title %}{% if group %}Edit group{% else %}New group{% endif %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:620px"><div class="card-body"><h1 class="h4">{% if group %}Edit group{% else %}New training group{% endif %}</h1><form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-primary">Save</button> <a class="btn btn-outline-secondary" href="{% if group %}{% url 'groups:detail' group.pk %}{% else %}{% url 'groups:list' %}{% endif %}">Cancel</a></form></div></div>
+{% endblock %}

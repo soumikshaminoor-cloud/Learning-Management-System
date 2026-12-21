@@ -1,0 +1,9 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Confirm{% endblock %}
+{% block content %}
+<div class="card border-danger" style="max-width:600px"><div class="card-body">
+  <h1 class="h4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>{% if blocked %}Can’t delete{% else %}Delete {{ object_name }}?{% endif %}</h1>
+  {% if extra %}<p class="text-muted">{{ extra }}</p>{% endif %}
+  <form method="post" class="d-flex gap-2">{% csrf_token %}{% if not blocked %}<button class="btn btn-danger">Yes, delete</button>{% endif %}<a class="btn btn-outline-secondary" href="{% if cancel_args %}{% url cancel_url cancel_args.0 %}{% else %}{% url cancel_url %}{% endif %}">Cancel</a></form>
+</div></div>
+{% endblock %}

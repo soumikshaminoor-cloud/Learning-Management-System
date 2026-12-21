@@ -1,0 +1,48 @@
+{% extends base_layout %}{% load lms_extras %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'enrollments:my_courses' %}">My courses</a></li><li class="breadcrumb-item"><a href="{% url 'enrollments:learn' course.slug %}">{{ course.title }}</a></li><li class="breadcrumb-item active">{{ lesson.title }}</li></ol></nav>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body p-4">
+      <div class="text-muted small mb-1">Lesson {{ lesson.order }}{% if not lesson.is_required %} · Optional{% endif %}</div>
+      <h1 class="h3">{{ lesson.title }}</h1>
+      {% if lesson.description %}<p class="lead text-muted fs-6">{{ lesson.description }}</p>{% endif %}
+      {% if lesson.video_file %}
+    <div class="my-4">
+        <video
+            controls
+            preload="metadata"
+            playsinline
+            class="w-100 rounded"
+            style="max-height: 600px; background: #000;"
+        >
+            <source
+                src="{% url 'courses:lesson_video' lesson.pk %}"
+                type="{% if lesson.video_file.name|lower|slice:'-5:' == '.webm' %}video/webm{% else %}video/mp4{% endif %}"
+            >
+            Your browser does not support HTML5 video.
+        </video>
+    </div>
+{% elif lesson.video_url %}
+    <div class="my-4">
+        {% video_embed lesson.video_url %}
+    </div>
+{% endif %}
+      <div class="lesson-content">{% for p in paragraphs %}<p>{{ p|linebreaksbr }}</p>{% endfor %}</div>
+      {% if lesson.resource_file %}<a class="btn btn-outline-primary mt-2" href="{% url 'courses:lesson_resource' lesson.pk %}"><i class="bi bi-download me-1"></i>Download lesson resource</a>{% endif %}
+      <hr class="my-4">
+      <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center">
+        <div class="d-flex gap-2">{% if prev_lesson %}<a class="btn btn-outline-secondary" href="{% url 'enrollments:lesson' course.slug prev_lesson.pk %}"><i class="bi bi-arrow-left"></i> Previous</a>{% endif %}
+          {% if next_lesson and next_lesson.unlocked %}<a class="btn btn-outline-secondary" href="{% url 'enrollments:lesson' course.slug next_lesson.pk %}">Next <i class="bi bi-arrow-right"></i></a>{% endif %}</div>
+        {% if lesson.completed %}<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Completed</span>
+        {% else %}<form method="post" action="{% url 'enrollments:lesson_complete' course.slug lesson.pk %}">{% csrf_token %}<button class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Mark as complete</button></form>{% endif %}
+      </div>
+    </div></div>
+  </div>
+  <div class="col-lg-4"><div class="card"><div class="card-header">Course outline</div>
+    {% for l in lessons %}{% if l.unlocked %}<a class="lesson-item {% if l.completed %}done{% endif %} {% if l.pk == lesson.pk %}bg-body-tertiary{% endif %}" href="{% url 'enrollments:lesson' course.slug l.pk %}">{% else %}<div class="lesson-item locked">{% endif %}
+      <span class="num">{% if l.completed %}<i class="bi bi-check-lg"></i>{% elif not l.unlocked %}<i class="bi bi-lock"></i>{% else %}{{ forloop.counter }}{% endif %}</span><span class="small">{{ l.title }}</span>{% if l.unlocked %}</a>{% else %}</div>{% endif %}{% endfor %}
+  </div></div>
+</div>
+{% endblock %}

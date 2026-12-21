@@ -1,0 +1,13 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Quiz results{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Quiz results</h1><p>Every submitted attempt.</p></div></div>
+<form class="card card-body mb-3" method="get"><div class="row g-2"><div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Learner name or email" aria-label="Learner"></div>
+  <div class="col-md-3"><select class="form-select" name="course" aria-label="Course"><option value="">All courses</option>{% for c in courses %}<option value="{{ c.pk }}" {% if course_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select class="form-select" name="outcome" aria-label="Outcome"><option value="">Passed or failed</option><option value="passed" {% if outcome == 'passed' %}selected{% endif %}>Passed</option><option value="failed" {% if outcome == 'failed' %}selected{% endif %}>Failed</option></select></div><div class="col-md-2 d-grid"><button class="btn btn-primary">Filter</button></div></div></form>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Learner</th><th>Course</th><th>Attempt</th><th>Submitted</th><th>Score</th><th>Result</th><th></th></tr></thead><tbody>
+  {% for a in page %}<tr><td><a href="{% url 'accounts:user_detail' a.user.pk %}">{{ a.user.display_name }}</a></td><td>{{ a.quiz.course.title }}</td><td>#{{ a.attempt_number }}</td><td>{{ a.submitted_at|date:"d M Y H:i" }}</td><td>{{ a.obtained_marks }}/{{ a.total_marks }} ({{ a.percentage }}%)</td>
+    <td><span class="badge text-bg-{% if a.is_passed %}success{% else %}danger{% endif %}">{% if a.is_passed %}Passed{% else %}Failed{% endif %}</span>{% if a.timed_out %} <span class="badge text-bg-warning">Timed out</span>{% endif %}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'assessments:manage_attempt' a.pk %}">Details</a></td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty border-0"><i class="bi bi-clipboard-x"></i>No attempts yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

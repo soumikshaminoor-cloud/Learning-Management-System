@@ -1,0 +1,24 @@
+{% extends "layouts/admin.html" %}{% load lms_extras %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'groups:list' %}">Groups</a></li><li class="breadcrumb-item active">{{ group.name }}</li></ol></nav>
+<div class="page-head"><div><h1>{{ group.name }}</h1><p>{{ group.description|default:"" }}</p></div><div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="{% url 'groups:edit' group.pk %}">Edit</a><a class="btn btn-outline-danger" href="{% url 'groups:delete' group.pk %}"><i class="bi bi-trash"></i></a></div></div>
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="card mb-4"><div class="card-header">Assigned courses</div>
+      {% for a in assignments %}<div class="card-body border-bottom"><div class="d-flex justify-content-between gap-2"><div><div class="fw-semibold">{{ a.course.title }}</div><div class="small text-muted">{% if a.due_date %}Due {{ a.due_date|date:"d M Y" }}{% else %}No due date{% endif %}{% if a.note %} · {{ a.note }}{% endif %}</div></div>
+        <form method="post" action="{% url 'groups:assignment_delete' a.pk %}" data-confirm="Remove this assignment? Learners stay enrolled.">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Remove assignment"><i class="bi bi-x-lg"></i></button></form></div>
+        <div class="my-2">{% include "partials/progress.html" with percent=a.rate %}<div class="small text-muted mt-1">{{ a.completed }}/{{ a.rows|length }} completed ({{ a.rate }}%)</div></div>
+        <details><summary class="small">Member progress</summary><table class="table table-sm mt-2 mb-0"><tbody>{% for r in a.rows %}<tr><td>{{ r.user.display_name }}</td><td style="width:35%">{% include "partials/progress.html" with percent=r.percent %}</td><td class="text-end"><span class="badge text-bg-{{ r.display_status|status_badge }}">{{ r.display_status }}</span></td></tr>{% endfor %}</tbody></table></details></div>
+      {% empty %}<div class="empty border-0"><i class="bi bi-journal-plus"></i>No courses assigned yet.</div>{% endfor %}
+      <div class="card-body"><form method="post" action="{% url 'groups:assignment_add' group.pk %}">{% csrf_token %}<div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label small mb-1" for="{{ assign_form.course.id_for_label }}">Course</label>{{ assign_form.course }}</div><div class="col-md-3"><label class="form-label small mb-1" for="{{ assign_form.due_date.id_for_label }}">Due date</label>{{ assign_form.due_date }}</div><div class="col-md-3"><label class="form-label small mb-1" for="{{ assign_form.note.id_for_label }}">Note</label>{{ assign_form.note }}</div><div class="col-md-2 d-grid"><button class="btn btn-primary">Assign</button></div></div></form></div></div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card mb-4"><div class="card-header">Members ({{ members|length }})</div><ul class="list-group list-group-flush">
+      {% for m in members %}<li class="list-group-item bg-transparent"><div class="d-flex justify-content-between"><a href="{% url 'accounts:user_detail' m.pk %}">{{ m.display_name }}</a><form method="post" action="{% url 'groups:remove_member' group.pk m.pk %}" data-confirm="Remove from group?">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" aria-label="Remove from group"><i class="bi bi-person-dash"></i></button></form></div>
+        <div class="d-flex align-items-center gap-2"><div class="flex-grow-1">{% include "partials/progress.html" with percent=m.summary.percent %}</div><span class="small text-muted">{{ m.summary.percent }}%</span></div></li>
+      {% empty %}<li class="list-group-item bg-transparent text-muted text-center py-4">No members yet.</li>{% endfor %}</ul></div>
+    <div class="card"><div class="card-header">Add learners</div><div class="card-body"><form method="post" action="{% url 'groups:add_members' group.pk %}">{% csrf_token %}{{ add_form.users }}<div class="form-text mb-2">New members are enrolled in all courses assigned to this group.</div><button class="btn btn-primary btn-sm">Add selected</button></form></div></div>
+  </div>
+</div>
+{% endblock %}

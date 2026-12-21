@@ -1,0 +1,21 @@
+{% extends "layouts/dashboard_base.html" %}{% load lms_extras %}
+{% block role_label %}Administrator{% endblock %}
+{% block nav %}
+<a class="nav-link {% nav_active 'dashboard:admin' %}" href="{% url 'dashboard:admin' %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+<div class="nav-section">People</div>
+<a class="nav-link {% nav_active 'accounts:user' %}" href="{% url 'accounts:user_list' %}"><i class="bi bi-people"></i>Users</a>
+<a class="nav-link {% nav_active 'groups:' %}" href="{% url 'groups:list' %}"><i class="bi bi-diagram-3"></i>Training groups</a>
+<a class="nav-link {% nav_active 'enrollments:manage' %}" href="{% url 'enrollments:manage_list' %}"><i class="bi bi-person-check"></i>Enrollments</a>
+<div class="nav-section">Content</div>
+<a class="nav-link {% nav_active 'courses:manage' 'courses:lesson' 'courses:material' %}" href="{% url 'courses:manage_list' %}"><i class="bi bi-journal-richtext"></i>Courses</a>
+<a class="nav-link {% nav_active 'assessments:manage' 'assessments:question' %}" href="{% url 'assessments:manage_list' %}"><i class="bi bi-patch-question"></i>Quizzes</a>
+<a class="nav-link {% nav_active 'engagement:glossary_' %}" href="{% url 'engagement:glossary_manage' %}"><i class="bi bi-book"></i>Glossary</a>
+<div class="nav-section">Insights</div>
+<a class="nav-link {% nav_active 'assessments:manage_results' 'assessments:manage_attempt' %}" href="{% url 'assessments:manage_results' %}"><i class="bi bi-clipboard-data"></i>Quiz results</a>
+<a class="nav-link {% nav_active 'certificates:manage' %}" href="{% url 'certificates:manage_list' %}"><i class="bi bi-award"></i>Certificates</a>
+<a class="nav-link {% nav_active 'dashboard:reports' %}" href="{% url 'dashboard:reports' %}"><i class="bi bi-graph-up-arrow"></i>Reports</a>
+<div class="nav-section">Account</div>
+<a class="nav-link {% nav_active 'engagement:notif' %}" href="{% url 'engagement:notifications' %}"><i class="bi bi-bell"></i>Notifications{% if unread_notifications %}<span class="badge text-bg-danger nav-badge">{{ unread_notifications }}</span>{% endif %}</a>
+<a class="nav-link {% nav_active 'engagement:leaderboard' %}" href="{% url 'engagement:leaderboard' %}"><i class="bi bi-bar-chart-steps"></i>Leaderboard</a>
+<a class="nav-link {% nav_active 'accounts:profile' 'accounts:password' %}" href="{% url 'accounts:profile' %}"><i class="bi bi-person-gear"></i>Admin profile</a>
+{% endblock %}

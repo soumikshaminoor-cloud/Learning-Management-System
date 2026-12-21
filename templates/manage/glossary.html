@@ -1,0 +1,10 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Glossary{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Glossary</h1><p>Terms shown on the public glossary page.</p></div></div>
+<div class="row g-4"><div class="col-lg-4"><div class="card"><div class="card-header">Add a term</div><div class="card-body"><form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-primary">Add term</button></form></div></div></div>
+<div class="col-lg-8"><form class="mb-2" method="get"><div class="input-group"><input class="form-control" name="q" value="{{ q }}" placeholder="Search terms" aria-label="Search"><button class="btn btn-outline-secondary">Search</button></div></form>
+  <div class="card"><ul class="list-group list-group-flush">{% for t in page %}<li class="list-group-item bg-transparent d-flex justify-content-between gap-3"><div><div class="fw-semibold">{{ t.term }} {% if t.category %}<span class="badge text-bg-secondary">{{ t.category }}</span>{% endif %}</div><div class="small text-muted">{{ t.definition|truncatechars:160 }}</div></div>
+    <div class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'engagement:glossary_edit' t.pk %}">Edit</a> <form class="d-inline" method="post" action="{% url 'engagement:glossary_delete' t.pk %}" data-confirm="Delete this term?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash"></i></button></form></div></li>
+  {% empty %}<li class="list-group-item bg-transparent text-center text-muted py-4">No terms yet.</li>{% endfor %}</ul></div>{% include "partials/pagination.html" %}</div></div>
+{% endblock %}

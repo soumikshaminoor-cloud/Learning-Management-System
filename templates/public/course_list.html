@@ -1,0 +1,14 @@
+{% extends base_layout %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Available courses</h1><p>Pick a course and start building your security skills.</p></div></div>
+<form class="card card-body mb-4" method="get"><div class="row g-2 align-items-end">
+  <div class="col-md-6"><label class="form-label small mb-1" for="q">Search</label><input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Search courses…"></div>
+  <div class="col-md-4"><label class="form-label small mb-1" for="category">Category</label><select class="form-select" id="category" name="category"><option value="">All categories</option>{% for v, l in categories %}<option value="{{ v }}" {% if v == category %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-search me-1"></i>Filter</button></div></div></form>
+<div class="row g-3">
+  {% for course in page %}<div class="col-md-6 col-xl-4">{% include "partials/course_card.html" %}</div>
+  {% empty %}<div class="col-12"><div class="empty"><i class="bi bi-search"></i>No courses match your search.</div></div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends base_layout %}{% load lms_extras %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'enrollments:my_courses' %}">My courses</a></li><li class="breadcrumb-item active">{{ course.title }}</li></ol></nav>
+<div class="page-head"><div><h1>{{ course.title }}</h1><p>{{ course.instructor_name }} · {{ course.duration|duration_fmt }}</p></div>
+  <span class="badge text-bg-{{ enrollment.display_status|status_badge }} fs-6">{{ enrollment.display_status }}</span></div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-4"><div class="card-body">
+      <div class="d-flex justify-content-between mb-1"><span class="fw-semibold">Course progress</span><span>{{ enrollment.done_lessons }}/{{ enrollment.total_lessons }} lessons · {{ enrollment.percent }}%</span></div>
+      {% include "partials/progress.html" with percent=enrollment.percent %}
+      {% if next_lesson %}<a class="btn btn-primary mt-3" href="{% url 'enrollments:lesson' course.slug next_lesson.pk %}"><i class="bi bi-play-fill me-1"></i>{% if enrollment.done_lessons %}Continue: {% else %}Start: {% endif %}{{ next_lesson.title }}</a>{% endif %}
+    </div></div>
+    <div class="card mb-4"><div class="card-header">Lessons</div>
+      {% for l in lessons %}
+        {% if l.unlocked %}<a class="lesson-item {% if l.completed %}done{% endif %}" href="{% url 'enrollments:lesson' course.slug l.pk %}">
+        {% else %}<div class="lesson-item locked" title="Complete the earlier lessons first">{% endif %}
+          <span class="num">{% if l.completed %}<i class="bi bi-check-lg"></i>{% elif not l.unlocked %}<i class="bi bi-lock"></i>{% else %}{{ forloop.counter }}{% endif %}</span>
+          <div class="flex-grow-1"><div class="fw-semibold">{{ l.title }}</div>{% if l.description %}<div class="small text-muted">{{ l.description }}</div>{% endif %}</div>
+          {% if not l.is_required %}<span class="badge text-bg-secondary">Optional</span>{% endif %}
+          {% if l.video_url %}<i class="bi bi-play-circle text-muted"></i>{% endif %}{% if l.resource_file %}<i class="bi bi-paperclip text-muted"></i>{% endif %}
+        {% if l.unlocked %}</a>{% else %}</div>{% endif %}
+      {% empty %}<div class="empty border-0">This course has no lessons yet.</div>{% endfor %}
+    </div>
+    {% if quiz %}
+    <div class="card"><div class="card-header"><i class="bi bi-patch-question me-1"></i>Final quiz</div><div class="card-body">
+      <h2 class="h6">{{ quiz.title }}</h2>
+      <p class="small text-muted mb-2">{{ quiz.question_count }} questions · {{ quiz.total_marks }} marks · pass mark {{ quiz.passing_percentage }}%{% if quiz.time_limit %} · {{ quiz.time_limit }} minutes{% endif %}</p>
+      {% if quiz_ready %}<a class="btn btn-accent" href="{% url 'assessments:instructions' course.slug %}"><i class="bi bi-lightning-charge me-1"></i>Go to quiz</a>
+      {% else %}<div class="alert alert-secondary mb-2"><i class="bi bi-lock me-1"></i>{{ quiz_reason }}</div>{% if enrollment.quiz_passed %}<a class="btn btn-outline-primary btn-sm" href="{% url 'certificates:mine' %}">View certificate</a>{% endif %}{% endif %}
+      {% if attempts %}<div class="mt-3 small text-muted">Previous attempts: {% for a in attempts %}<a href="{% url 'assessments:result' a.pk %}" class="badge text-bg-{% if a.is_passed %}success{% else %}secondary{% endif %} text-decoration-none">#{{ a.attempt_number }} · {{ a.percentage }}%</a> {% endfor %}</div>{% endif %}
+    </div></div>
+    {% endif %}
+  </div>
+  <div class="col-lg-4">
+    {% if course.objectives_list %}<div class="card mb-3"><div class="card-header">Learning objectives</div><ul class="list-group list-group-flush">{% for o in course.objectives_list %}<li class="list-group-item bg-transparent small"><i class="bi bi-bullseye text-info me-2"></i>{{ o }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="card"><div class="card-header">Additional resources</div><div class="list-group list-group-flush">
+      {% for m in materials %}<a class="list-group-item list-group-item-action bg-transparent" href="{% url 'courses:material_download' m.pk %}"><i class="bi bi-file-earmark-arrow-down me-2"></i>{{ m.title }}</a>
+      {% empty %}<div class="list-group-item bg-transparent text-muted small">No extra materials for this course.</div>{% endfor %}</div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Attempt detail{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'assessments:manage_results' %}">Quiz results</a></li><li class="breadcrumb-item active">Attempt #{{ attempt.pk }}</li></ol></nav>
+<div class="page-head"><div><h1>{{ attempt.user.display_name }} · attempt {{ attempt.attempt_number }}</h1><p>{{ attempt.quiz.course.title }} · {{ attempt.submitted_at|date:"d M Y H:i" }} · {{ attempt.obtained_marks }}/{{ attempt.total_marks }} marks ({{ attempt.percentage }}%) ·
+  <span class="badge text-bg-{% if attempt.is_passed %}success{% else %}danger{% endif %}">{% if attempt.is_passed %}Passed{% else %}Failed{% endif %}</span>{% if attempt.timed_out %} <span class="badge text-bg-warning">Timed out</span>{% endif %}</p></div></div>
+{% for a in answers %}<div class="card mb-2"><div class="card-body"><div class="d-flex justify-content-between"><div class="fw-semibold">{{ forloop.counter }}. {{ a.question.question_text }}</div><span class="badge text-bg-{% if a.is_correct %}success{% else %}danger{% endif %}">{{ a.marks_obtained }}/{{ a.question.marks }}</span></div>
+  <ul class="list-unstyled small mt-2 mb-0">{% for o in a.question.options.all %}<li class="{% if o.is_correct %}text-success fw-semibold{% elif o.pk == a.selected_option_id %}text-danger{% endif %}"><i class="bi {% if o.pk == a.selected_option_id %}bi-record-circle-fill{% else %}bi-circle{% endif %} me-1"></i>{{ o.option_text }}{% if o.is_correct %} <span class="badge text-bg-success">correct</span>{% endif %}{% if o.pk == a.selected_option_id %} <span class="text-muted">(selected)</span>{% endif %}</li>{% endfor %}</ul>
+  {% if not a.selected_option_id %}<div class="small text-muted mt-1">No answer given.</div>{% endif %}</div></div>{% endfor %}
+{% endblock %}

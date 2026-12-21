@@ -1,0 +1,15 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Certificates{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Certificates</h1><p>Issued certificates and any waiting to be generated.</p></div><a class="btn btn-outline-secondary" href="{% url 'certificates:verify_form' %}"><i class="bi bi-patch-check me-1"></i>Public verification page</a></div>
+{% if pending %}<div class="card border-warning mb-3"><div class="card-header text-warning-emphasis">Passed but no certificate yet ({{ pending|length }})</div><ul class="list-group list-group-flush">
+  {% for a in pending %}<li class="list-group-item bg-transparent d-flex justify-content-between align-items-center">{{ a.user.display_name }} · {{ a.quiz.course.title }} · {{ a.percentage }}%<form method="post" action="{% url 'certificates:manage_issue' a.pk %}">{% csrf_token %}<button class="btn btn-sm btn-warning">Issue certificate</button></form></li>{% endfor %}</ul></div>{% endif %}
+<form class="card card-body mb-3" method="get"><div class="row g-2"><div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Certificate ID, learner name or email" aria-label="Search"></div>
+  <div class="col-md-4"><select class="form-select" name="course" aria-label="Course"><option value="">All courses</option>{% for c in courses %}<option value="{{ c.pk }}" {% if course_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>{% endfor %}</select></div><div class="col-md-2 d-grid"><button class="btn btn-primary">Search</button></div></div></form>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Certificate ID</th><th>Learner</th><th>Course</th><th>Issued</th><th>Score</th><th></th></tr></thead><tbody>
+  {% for c in page %}<tr><td><code>{{ c.certificate_id }}</code></td><td><a href="{% url 'accounts:user_detail' c.user.pk %}">{{ c.user.display_name }}</a></td><td>{{ c.course.title }}</td><td>{{ c.issue_date|date:"d M Y" }}</td><td>{{ c.quiz_attempt.percentage|floatformat:0 }}%</td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'certificates:download' c.certificate_id %}"><i class="bi bi-download"></i> PDF</a>
+      <form class="d-inline" method="post" action="{% url 'certificates:manage_regenerate' c.pk %}" data-confirm="Re-render this PDF? The ID and issue date stay the same.">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Regenerate</button></form></td></tr>
+  {% empty %}<tr><td colspan="6"><div class="empty border-0"><i class="bi bi-award"></i>No certificates issued yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

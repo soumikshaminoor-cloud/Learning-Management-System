@@ -1,0 +1,9 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Training groups{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Training groups</h1><p>Organise learners and assign courses to a whole team at once.</p></div><a class="btn btn-primary" href="{% url 'groups:add' %}"><i class="bi bi-plus-lg me-1"></i>New group</a></div>
+<div class="row g-3">{% for g in groups %}<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body"><h2 class="h6"><a href="{% url 'groups:detail' g.pk %}">{{ g.name }}</a></h2><p class="small text-muted">{{ g.description|default:"No description" }}</p>
+  <span class="badge text-bg-info me-1">{{ g.member_count }} member{{ g.member_count|pluralize }}</span><span class="badge text-bg-secondary">{{ g.assignment_count }} assignment{{ g.assignment_count|pluralize }}</span></div></div></div>
+{% empty %}<div class="col-12"><div class="empty"><i class="bi bi-diagram-3"></i>No groups yet. Create one, add learners, then assign courses.</div></div>{% endfor %}</div>
+{% include "partials/pagination.html" with page=groups %}
+{% endblock %}

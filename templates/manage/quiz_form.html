@@ -1,0 +1,6 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Quiz settings{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'courses:manage_detail' course.pk %}">{{ course.title }}</a></li><li class="breadcrumb-item active">Quiz settings</li></ol></nav>
+<div class="card" style="max-width:760px"><div class="card-body"><form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-primary">{% if quiz %}Save settings{% else %}Create quiz{% endif %}</button> <a class="btn btn-outline-secondary" href="{% url 'courses:manage_detail' course.pk %}">Cancel</a></form></div></div>
+{% endblock %}

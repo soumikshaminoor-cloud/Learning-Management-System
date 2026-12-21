@@ -1,0 +1,14 @@
+{% extends base_layout %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Leaderboard</h1><p>Top learners by XP. Friendly competition, real skills.</p></div>
+  {% if user.is_authenticated and not user.is_lms_admin %}<div class="text-end"><div class="small text-muted">Your XP</div><div class="h4 mb-0">{{ my_xp }}{% if my_rank %} <span class="badge text-bg-info align-middle">Rank #{{ my_rank }}</span>{% endif %}</div></div>{% endif %}</div>
+<div class="row g-4"><div class="col-lg-8"><div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th style="width:70px">Rank</th><th>Learner</th><th class="text-end">Badges</th><th class="text-end">XP</th></tr></thead><tbody>
+  {% for r in rows %}<tr {% if r.pk == user.pk %}class="table-active"{% endif %}><td class="fw-bold rank-{{ forloop.counter }}">{% if forloop.counter <= 3 %}<i class="bi bi-trophy-fill"></i> {% endif %}{{ forloop.counter }}</td>
+    <td>{{ r.display_name }}{% if r.pk == user.pk %} <span class="badge text-bg-primary">You</span>{% endif %}</td><td class="text-end">{{ r.badge_count }}</td><td class="text-end fw-semibold">{{ r.xp }}</td></tr>
+  {% empty %}<tr><td colspan="4"><div class="empty border-0"><i class="bi bi-bar-chart-steps"></i>Nobody has earned XP yet. Complete a lesson to take the lead!</div></td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-header">How to earn XP</div><ul class="list-group list-group-flush">
+    {% for label, pts in xp_rules %}<li class="list-group-item bg-transparent d-flex justify-content-between">{{ label }}<span class="badge text-bg-info">+{{ pts }}</span></li>{% endfor %}</ul>
+    <div class="card-body small text-muted">Prefer privacy? Hide your name from the leaderboard in <a href="{% url 'accounts:profile' %}">profile settings</a>. You still earn XP.</div></div></div></div>
+{% endblock %}

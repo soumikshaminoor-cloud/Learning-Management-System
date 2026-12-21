@@ -1,0 +1,15 @@
+{% extends base_layout %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="mb-3">About {{ PLATFORM_NAME }}</h1>
+  <p class="lead text-muted">{{ PLATFORM_SHORT_NAME }} helps organisations turn security policy into everyday habits.</p>
+  <p>Most breaches start with a person, not a firewall: a convincing email, a reused password, a lost laptop. Our courses teach the behaviours that stop those incidents, in short lessons you can finish between meetings.</p>
+  <h2 class="h4 mt-4">How it works</h2>
+  <ol class="lh-lg"><li>Create a free account and enroll in a course, or let an administrator assign one to you.</li><li>Work through the lessons: reading, video and downloadable resources.</li><li>Take the final quiz. You can retry within the attempt limit the course sets.</li><li>Pass and download a certificate with a unique ID and QR code.</li></ol>
+  <h2 class="h4 mt-4">Verify a certificate</h2>
+  <p>Anyone can confirm a certificate is genuine with the <a href="{% url 'certificates:verify_form' %}">verification page</a>.</p>
+  <h2 class="h4 mt-4">Your privacy</h2>
+  <p>We store only what is needed to run your training: your name, email and learning progress. Administrators can see your progress; other learners cannot. You can hide yourself from the leaderboard in your profile.</p>
+</div></div>
+{% endblock %}

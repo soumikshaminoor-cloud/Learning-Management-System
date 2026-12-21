@@ -1,0 +1,18 @@
+{% extends base_layout %}
+{% block title %}Verify a certificate{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="mb-1">Verify a certificate</h1><p class="text-muted">Enter the certificate ID printed on the PDF, or scan its QR code.</p>
+  <form method="get" action="{% url 'certificates:verify_form' %}" class="card card-body mb-4"><div class="input-group"><input class="form-control" name="certificate_id" value="{{ certificate_id }}" placeholder="e.g. DLMS-2026-AB12CD34" aria-label="Certificate ID" autocomplete="off"><button class="btn btn-primary">Verify</button></div></form>
+  {% if searched %}
+    {% if certificate %}
+    <div class="card border-success"><div class="card-body"><div class="d-flex align-items-center gap-2 text-success mb-3"><i class="bi bi-patch-check-fill fs-3"></i><h2 class="h5 mb-0">This certificate is valid</h2></div>
+      <dl class="row mb-0"><dt class="col-sm-4 text-muted fw-normal">Awarded to</dt><dd class="col-sm-8">{{ certificate.user.display_name }}</dd>
+        <dt class="col-sm-4 text-muted fw-normal">Course</dt><dd class="col-sm-8">{{ certificate.course.title }}</dd>
+        <dt class="col-sm-4 text-muted fw-normal">Issued</dt><dd class="col-sm-8">{{ certificate.issue_date|date:"d F Y" }}</dd>
+        <dt class="col-sm-4 text-muted fw-normal">Quiz score</dt><dd class="col-sm-8">{{ certificate.quiz_attempt.percentage|floatformat:0 }}%</dd>
+        <dt class="col-sm-4 text-muted fw-normal">Certificate ID</dt><dd class="col-sm-8"><code>{{ certificate.certificate_id }}</code></dd></dl></div></div>
+    {% else %}<div class="alert alert-danger"><i class="bi bi-x-octagon me-1"></i>No certificate was found with ID <code>{{ certificate_id }}</code>. Check the ID and try again.</div>{% endif %}
+  {% endif %}
+</div></div>
+{% endblock %}

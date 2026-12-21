@@ -1,0 +1,244 @@
+
+{% extends "layouts/admin.html" %}
+{% load lms_extras %}
+
+{% block title %}{{ subject.display_name }}{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">
+      <a href="{% url 'accounts:user_list' %}">Users</a>
+    </li>
+    <li class="breadcrumb-item active">{{ subject.display_name }}</li>
+  </ol>
+</nav>
+
+<div class="page-head">
+  <div>
+    <h1>{{ subject.display_name }}</h1>
+    <p>
+      @{{ subject.username }} · {{ subject.email }}
+      · joined {{ subject.date_joined|date:"d M Y" }}
+      ·
+      <span class="badge text-bg-{% if subject.is_active %}success{% else %}secondary{% endif %}">
+        {% if subject.is_active %}Active{% else %}Deactivated{% endif %}
+      </span>
+    </p>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary"
+       href="{% url 'enrollments:manage_assign' %}?user={{ subject.pk }}">
+      Enroll in a course
+    </a>
+    <a class="btn btn-primary"
+       href="{% url 'accounts:user_edit' subject.pk %}">
+      Edit user
+    </a>
+  </div>
+</div>
+
+<!-- Student Profile Information -->
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-4">
+      <i class="bi bi-person-vcard me-2"></i>
+      Student Profile Information
+    </h2>
+
+    <div class="row g-4 align-items-start">
+
+      <!-- Profile Picture -->
+      <div class="col-md-3 text-center">
+        {% if subject.profile_picture %}
+          <img
+            src="{{ subject.profile_picture.url }}"
+            alt="{{ subject.display_name }}"
+            class="rounded-circle img-thumbnail mb-2"
+            style="width: 150px; height: 150px; object-fit: cover;"
+          >
+        {% else %}
+          <div
+            class="rounded-circle bg-light border d-flex align-items-center justify-content-center mx-auto mb-2"
+            style="width: 150px; height: 150px;"
+          >
+            <i class="bi bi-person-circle text-secondary"
+               style="font-size: 5rem;"></i>
+          </div>
+        {% endif %}
+        <div class="fw-semibold">{{ subject.display_name }}</div>
+        <div class="small text-muted">{{ subject.get_role_display }}</div>
+      </div>
+
+      <!-- Personal Information -->
+      <div class="col-md-9">
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <div class="small text-muted">First name</div>
+            <div class="fw-semibold">{{ subject.first_name|default:"Not provided" }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="small text-muted">Last name</div>
+            <div class="fw-semibold">{{ subject.last_name|default:"Not provided" }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="small text-muted">Email address</div>
+            <div class="fw-semibold">{{ subject.email }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="small text-muted">Phone number</div>
+            <div class="fw-semibold">{{ subject.phone_number|default:"Not provided" }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="small text-muted">Job title</div>
+            <div class="fw-semibold">{{ subject.job_title|default:"Not provided" }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="small text-muted">Organization</div>
+            <div class="fw-semibold">{{ subject.organization|default:"Not provided" }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="small text-muted">Location</div>
+            <div class="fw-semibold">{{ subject.location|default:"Not provided" }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="small text-muted">Leaderboard visibility</div>
+            <div class="fw-semibold">
+              {% if subject.leaderboard_visible %}
+                <span class="text-success">Visible</span>
+              {% else %}
+                <span class="text-muted">Hidden</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="small text-muted">About / Bio</div>
+            <div class="fw-semibold">
+              {{ subject.bio|default:"No biography provided."|linebreaksbr }}
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Student Learning Statistics -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    {% include "partials/stat_card.html" with icon="bi-journal-bookmark" value=stats.enrolled label="Enrolled courses" %}
+  </div>
+  <div class="col-6 col-lg-3">
+    {% include "partials/stat_card.html" with icon="bi-hourglass-split" tone="amber" value=stats.in_progress label="In progress" %}
+  </div>
+  <div class="col-6 col-lg-3">
+    {% include "partials/stat_card.html" with icon="bi-check2-circle" tone="green" value=stats.completed label="Completed" %}
+  </div>
+  <div class="col-6 col-lg-3">
+    {% include "partials/stat_card.html" with icon="bi-graph-up" tone="cyan" value=stats.percent|add:"0" label="Overall progress %" %}
+  </div>
+</div>
+
+<!-- Course-wise Progress -->
+<h2 class="h5 mb-3">Course-wise progress</h2>
+
+{% for e in enrollments %}
+<div class="card mb-3">
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div>
+        <h3 class="h6 mb-0">{{ e.course.title }}</h3>
+        <div class="small text-muted">
+          Enrolled {{ e.enrolled_at|date:"d M Y" }}
+          {% if e.assigned_by %}
+            · assigned by {{ e.assigned_by.display_name }}
+          {% endif %}
+          {% if e.last_accessed_at %}
+            · last active {{ e.last_accessed_at|timesince }} ago
+          {% endif %}
+        </div>
+      </div>
+
+      <span class="badge text-bg-{{ e.display_status|status_badge }} align-self-start">
+        {{ e.display_status }}
+      </span>
+    </div>
+
+    <div class="my-2">
+      {% include "partials/progress.html" with percent=e.percent %}
+      <div class="small text-muted mt-1">
+        {{ e.percent }}% · {{ e.done_lessons }} completed
+        · {{ e.remaining_lessons }} remaining
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="small fw-semibold mb-1">Lessons</div>
+        <ul class="list-unstyled small mb-0">
+          {% for l in e.lessons %}
+            <li>
+              <i class="bi {% if l.completed %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %} me-1"></i>
+              {{ l.title }}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="col-md-6">
+        <div class="small fw-semibold mb-1">Quiz attempts</div>
+
+        {% for a in e.attempts %}
+          <div class="small">
+            <a href="{% url 'assessments:manage_attempt' a.pk %}">
+              Attempt {{ a.attempt_number }}
+            </a>:
+            {{ a.obtained_marks }}/{{ a.total_marks }}
+            ({{ a.percentage }}%)
+
+            <span class="badge text-bg-{% if a.is_passed %}success{% else %}danger{% endif %}">
+              {% if a.is_passed %}passed{% else %}failed{% endif %}
+            </span>
+          </div>
+        {% empty %}
+          <div class="small text-muted">No attempts yet.</div>
+        {% endfor %}
+
+        <div class="small mt-2">
+          Certificate:
+          {% if e.certificate %}
+            <a href="{% url 'certificates:download' e.certificate.certificate_id %}">
+              <i class="bi bi-download"></i>
+              {{ e.certificate.certificate_id }}
+            </a>
+          {% else %}
+            <span class="text-muted">not issued</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% empty %}
+<div class="empty">
+  <i class="bi bi-journal-x"></i>
+  This user has not enrolled in any course.
+</div>
+{% endfor %}
+
+{% endblock %}

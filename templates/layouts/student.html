@@ -1,0 +1,16 @@
+{% extends "layouts/dashboard_base.html" %}{% load lms_extras %}
+{% block role_label %}Learner{% endblock %}
+{% block nav %}
+<a class="nav-link {% nav_active 'dashboard:student' %}" href="{% url 'dashboard:student' %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+<a class="nav-link {% nav_active 'enrollments:my_courses' 'enrollments:learn' 'enrollments:lesson' 'assessments:' %}" href="{% url 'enrollments:my_courses' %}"><i class="bi bi-journal-bookmark"></i>My courses</a>
+<a class="nav-link {% nav_active 'courses:' %}" href="{% url 'courses:list' %}"><i class="bi bi-grid"></i>Browse courses</a>
+<a class="nav-link {% nav_active 'certificates:' %}" href="{% url 'certificates:mine' %}"><i class="bi bi-award"></i>Certificates</a>
+<div class="nav-section">Progress</div>
+<a class="nav-link {% nav_active 'enrollments:history' %}" href="{% url 'enrollments:history' %}"><i class="bi bi-clock-history"></i>Learning history</a>
+<a class="nav-link {% nav_active 'engagement:achievements' %}" href="{% url 'engagement:achievements' %}"><i class="bi bi-stars"></i>Achievements</a>
+<a class="nav-link {% nav_active 'engagement:leaderboard' %}" href="{% url 'engagement:leaderboard' %}"><i class="bi bi-bar-chart-steps"></i>Leaderboard</a>
+<div class="nav-section">Resources</div>
+<a class="nav-link {% nav_active 'engagement:glossary' %}" href="{% url 'engagement:glossary' %}"><i class="bi bi-book"></i>Glossary</a>
+<a class="nav-link {% nav_active 'engagement:notif' %}" href="{% url 'engagement:notifications' %}"><i class="bi bi-bell"></i>Notifications{% if unread_notifications %}<span class="badge text-bg-danger nav-badge">{{ unread_notifications }}</span>{% endif %}</a>
+<a class="nav-link {% nav_active 'accounts:profile' 'accounts:password' %}" href="{% url 'accounts:profile' %}"><i class="bi bi-person-gear"></i>Profile settings</a>
+{% endblock %}

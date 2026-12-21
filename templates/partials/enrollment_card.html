@@ -1,0 +1,18 @@
+{% load lms_extras %}
+{% with course=e.course %}
+<article class="card course-card">
+  {% include "partials/thumb.html" %}
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-2"><h3 class="h6 mb-0">{{ course.title }}</h3><span class="badge text-bg-{{ e.display_status|status_badge }} badge-soft text-nowrap">{{ e.display_status }}</span></div>
+    <p class="small text-muted clamp-2 mb-0">{{ course.summary }}</p>
+    <div class="meta"><span><i class="bi bi-person me-1"></i>{{ course.instructor_name }}</span><span><i class="bi bi-calendar-check me-1"></i>Enrolled {{ e.enrolled_at|date:"d M Y" }}</span>{% if e.was_assigned %}<span class="text-info"><i class="bi bi-send-check me-1"></i>Assigned</span>{% endif %}</div>
+    {% if e.due_date %}<div class="small {% if e.is_overdue %}text-danger fw-semibold{% else %}text-muted{% endif %}"><i class="bi bi-calendar-event me-1"></i>{% if e.is_overdue %}Overdue since{% else %}Due{% endif %} {{ e.due_date|date:"d M Y" }}</div>{% endif %}
+    <div><div class="d-flex justify-content-between small mb-1"><span>{{ e.done_lessons }}/{{ e.total_lessons }} lessons</span><span class="fw-semibold">{{ e.percent }}%</span></div>{% include "partials/progress.html" with percent=e.percent %}</div>
+    <div class="actions">
+      {% if e.display_status == "Unavailable" %}<button class="btn btn-sm btn-secondary" disabled>Currently unavailable</button>
+      {% elif e.display_status == "Certificate Available" %}<a class="btn btn-sm btn-success" href="{% url 'certificates:mine' %}"><i class="bi bi-award me-1"></i>Certificate</a><a class="btn btn-sm btn-outline-secondary" href="{% url 'enrollments:learn' course.slug %}">Review</a>
+      {% else %}<a class="btn btn-sm btn-primary" href="{% url 'enrollments:learn' course.slug %}">{% if e.display_status == "Not Started" %}Start learning{% elif e.display_status == "Awaiting Quiz" %}Take the quiz{% else %}Continue learning{% endif %}</a>{% endif %}
+    </div>
+  </div>
+</article>
+{% endwith %}

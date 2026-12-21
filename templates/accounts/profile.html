@@ -1,0 +1,254 @@
+
+{% extends base_layout %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+
+<div class="page-head mb-4">
+    <div>
+        <h1>{% if user.is_lms_admin %}Admin Profile{% else %}My Profile{% endif %}</h1>
+        <p>Manage your personal information and account details.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- Main Profile Section -->
+    <div class="col-lg-8">
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Profile Picture -->
+                    <div class="d-flex flex-column flex-sm-row align-items-center gap-4 mb-4">
+
+                        <div class="text-center">
+
+                            {% if user.profile_picture %}
+                                <img
+                                    src="{{ user.profile_picture.url }}"
+                                    id="profilePreview"
+                                    alt="Profile picture"
+                                    class="rounded-circle shadow-sm"
+                                    style="width:120px;height:120px;object-fit:cover;"
+                                >
+                            {% else %}
+                                <div
+                                    id="profilePlaceholder"
+                                    class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold"
+                                    style="width:120px;height:120px;font-size:38px;"
+                                >
+                                    {{ user.first_name|first|default:user.username|first|upper }}
+                                </div>
+
+                                <img
+                                    id="profilePreview"
+                                    src=""
+                                    alt="Profile preview"
+                                    class="rounded-circle shadow-sm d-none"
+                                    style="width:120px;height:120px;object-fit:cover;"
+                                >
+                            {% endif %}
+
+                        </div>
+
+                        <div class="text-center text-sm-start">
+                            <h5 class="mb-1">{{ user.display_name }}</h5>
+                            <p class="text-muted small mb-3">
+                                {{ user.get_role_display }}
+                            </p>
+
+                            <label
+                                for="{{ form.profile_picture.id_for_label }}"
+                                class="btn btn-outline-primary btn-sm"
+                            >
+                                Change Picture
+                            </label>
+
+                            <div class="d-none">
+                                {{ form.profile_picture }}
+                            </div>
+
+                            {% if form.profile_picture.errors %}
+                                <div class="text-danger small mt-2">
+                                    {{ form.profile_picture.errors }}
+                                </div>
+                            {% endif %}
+
+                            <p class="text-muted small mt-2 mb-0">
+                                JPG, PNG or WEBP · Maximum 2 MB
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Personal Information -->
+                    <h5 class="mb-3">Personal Information</h5>
+
+                    <div class="row g-3">
+
+                        {% for field in form %}
+                            {% if field.name != "profile_picture" and field.name != "leaderboard_visible" %}
+                                <div class="{% if field.name == 'bio' %}col-12{% else %}col-md-6{% endif %}">
+
+                                    <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                                        {{ field.label }}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <div class="form-text">{{ field.help_text }}</div>
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+
+                    {% if form.leaderboard_visible %}
+                        <hr class="my-4">
+
+                        <div class="form-check">
+                            {{ form.leaderboard_visible }}
+                            <label class="form-check-label" for="{{ form.leaderboard_visible.id_for_label }}">
+                                Show me on the leaderboard
+                            </label>
+                        </div>
+                    {% endif %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mt-3">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <hr class="my-4">
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            Save Changes
+                        </button>
+
+                        <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary">
+                            Change Password
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Account Information -->
+    <div class="col-lg-4">
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+
+                <h5 class="mb-3">Account Overview</h5>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block">Username</small>
+                    <strong>{{ user.username }}</strong>
+                </div>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block">Account Type</small>
+                    <strong>{{ user.get_role_display }}</strong>
+                </div>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block">Member Since</small>
+                    <strong>{{ user.date_joined|date:"d M Y" }}</strong>
+                </div>
+
+                <div>
+                    <small class="text-muted d-block">Last Login</small>
+                    <strong>{{ user.last_login|date:"d M Y, H:i"|default:"—" }}</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <h5 class="mb-2">Profile Tips</h5>
+
+                <p class="text-muted small mb-2">
+                    Keep your profile updated to help identify you across your learning activities.
+                </p>
+
+                <ul class="small text-muted mb-0">
+                    <li>Add your real name.</li>
+                    <li>Upload a professional picture.</li>
+                    <li>Include your organization.</li>
+                    <li>Write a short biography.</li>
+                </ul>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById(
+        "{{ form.profile_picture.id_for_label }}"
+    );
+
+    const preview = document.getElementById("profilePreview");
+    const placeholder = document.getElementById("profilePlaceholder");
+
+    if (!input || !preview) return;
+
+    input.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            alert("Please select a JPG, PNG or WEBP image.");
+            this.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert("Profile picture must not exceed 2 MB.");
+            this.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            preview.src = event.target.result;
+            preview.classList.remove("d-none");
+
+            if (placeholder) {
+                placeholder.classList.add("d-none");
+            }
+        };
+
+        reader.readAsDataURL(file);
+    });
+});
+</script>
+
+{% endblock %}

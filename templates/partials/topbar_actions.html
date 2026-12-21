@@ -1,0 +1,99 @@
+
+<button class="btn btn-sm btn-outline-secondary"
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle light/dark theme"
+        title="Toggle theme">
+  <i class="bi bi-moon-stars"></i>
+</button>
+
+{% if user.is_authenticated %}
+
+<a class="btn btn-sm btn-outline-secondary position-relative"
+   href="{% url 'engagement:notifications' %}"
+   aria-label="Notifications"
+   title="Notifications">
+  <i class="bi bi-bell"></i>
+  {% if unread_notifications %}
+    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+      {{ unread_notifications }}
+      <span class="visually-hidden">unread notifications</span>
+    </span>
+  {% endif %}
+</a>
+
+<div class="dropdown">
+
+  <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2"
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false">
+
+    {% if user.profile_picture %}
+      <img
+        src="{{ user.profile_picture.url }}"
+        alt="Profile picture"
+        class="rounded-circle"
+        style="width: 28px; height: 28px; object-fit: cover;"
+      >
+    {% else %}
+      <i class="bi bi-person-circle fs-5"></i>
+    {% endif %}
+
+    <span class="d-none d-sm-inline">{{ user.display_name }}</span>
+  </button>
+
+  <ul class="dropdown-menu dropdown-menu-end">
+
+    <!-- Account information -->
+    <li class="px-3 py-2">
+      <div class="d-flex align-items-center gap-2">
+
+        {% if user.profile_picture %}
+          <img
+            src="{{ user.profile_picture.url }}"
+            alt="Profile picture"
+            class="rounded-circle"
+            style="width: 42px; height: 42px; object-fit: cover;"
+          >
+        {% else %}
+          <i class="bi bi-person-circle fs-2 text-secondary"></i>
+        {% endif %}
+
+        <div class="text-truncate">
+          <div class="fw-semibold">{{ user.display_name }}</div>
+          <div class="small text-muted text-truncate">{{ user.email }}</div>
+        </div>
+
+      </div>
+    </li>
+
+    <li><hr class="dropdown-divider"></li>
+
+    <li>
+      <a class="dropdown-item" href="{% url 'accounts:profile' %}">
+        <i class="bi bi-person me-2"></i>Profile
+      </a>
+    </li>
+
+    <li>
+      <a class="dropdown-item" href="{% url 'accounts:password_change' %}">
+        <i class="bi bi-key me-2"></i>Change password
+      </a>
+    </li>
+
+    <li><hr class="dropdown-divider"></li>
+
+    <li>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button class="dropdown-item text-danger" type="submit">
+          <i class="bi bi-box-arrow-right me-2"></i>Log out
+        </button>
+      </form>
+    </li>
+
+  </ul>
+</div>
+
+{% endif %}

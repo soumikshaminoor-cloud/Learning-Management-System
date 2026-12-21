@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}{% load static lms_extras %}
+{% block body %}
+<nav class="navbar navbar-expand-lg public-nav navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'dashboard:home' %}"><img src="{% static 'img/logo.svg' %}" width="30" height="30" alt="">{{ PLATFORM_SHORT_NAME }}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pubNav" aria-controls="pubNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="pubNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link {% nav_active 'dashboard:home' %}" href="{% url 'dashboard:home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link {% nav_active 'courses:' %}" href="{% url 'courses:list' %}">Courses</a></li>
+        <li class="nav-item"><a class="nav-link {% nav_active 'engagement:glossary' %}" href="{% url 'engagement:glossary' %}">Glossary</a></li>
+        <li class="nav-item"><a class="nav-link {% nav_active 'certificates:verify' %}" href="{% url 'certificates:verify_form' %}">Verify certificate</a></li>
+        <li class="nav-item"><a class="nav-link {% nav_active 'dashboard:about' %}" href="{% url 'dashboard:about' %}">About</a></li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center">
+        <button class="btn btn-sm btn-outline-light" type="button" data-theme-toggle aria-label="Toggle light/dark theme"><i class="bi bi-moon-stars"></i></button>
+        {% if user.is_authenticated %}<a class="btn btn-sm btn-accent" href="{% url 'dashboard:redirect' %}">Go to dashboard</a>
+        {% else %}<a class="btn btn-sm btn-outline-light" href="{% url 'accounts:login' %}">Log in</a><a class="btn btn-sm btn-accent" href="{% url 'accounts:register' %}">Sign up free</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+<main class="container py-4" id="main">{% include "partials/messages.html" %}{% block content %}{% endblock %}</main>
+<footer class="border-top py-4 mt-5"><div class="container d-flex flex-wrap justify-content-between gap-2 small text-muted">
+  <span>&copy; {% now "Y" %} {{ PLATFORM_NAME }}</span><span>Security awareness is everyone’s job.</span></div></footer>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Enroll users{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Enroll / assign a course</h1><p>Choose a course and one or more learners. Already-enrolled learners are skipped, and each new enrollment is recorded as assigned by you.</p></div></div>
+<div class="card" style="max-width:760px"><div class="card-body"><form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-primary">Enroll selected learners</button> <a class="btn btn-outline-secondary" href="{% url 'enrollments:manage_list' %}">Cancel</a></form></div></div>
+{% endblock %}

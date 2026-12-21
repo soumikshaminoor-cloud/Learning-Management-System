@@ -1,0 +1,10 @@
+{% extends base_layout %}
+{% block title %}My courses{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My courses</h1><p>Pick up where you left off.</p></div>
+  <form method="get" class="d-flex gap-2"><select name="status" class="form-select form-select-sm" aria-label="Filter by status" onchange="this.form.submit()"><option value="">All statuses</option>{% for s in statuses %}<option {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></form></div>
+<div class="row g-3">
+  {% for e in enrollments %}<div class="col-md-6 col-xl-4">{% include "partials/enrollment_card.html" %}</div>
+  {% empty %}<div class="col-12"><div class="empty"><i class="bi bi-journal-plus"></i>{% if status %}No courses with this status.{% else %}You haven’t enrolled in a course yet.<div class="mt-2"><a class="btn btn-sm btn-primary" href="{% url 'courses:list' %}">Browse courses</a></div>{% endif %}</div></div>{% endfor %}
+</div>
+{% endblock %}

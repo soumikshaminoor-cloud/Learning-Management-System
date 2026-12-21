@@ -1,0 +1,69 @@
+{% extends base_layout %}{% load lms_extras %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Hi, {{ user.first_name|default:user.username }} 👋</h1><p>Here’s where your learning stands today.</p></div>
+  <a class="btn btn-primary" href="{% url 'courses:list' %}"><i class="bi bi-plus-lg me-1"></i>Find a course</a></div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl">{% include "partials/stat_card.html" with icon="bi-grid" value=cards.available label="Available courses" %}</div>
+  <div class="col-6 col-xl">{% include "partials/stat_card.html" with icon="bi-journal-bookmark" tone="cyan" value=cards.enrolled label="Enrolled courses" %}</div>
+  <div class="col-6 col-xl">{% include "partials/stat_card.html" with icon="bi-hourglass-split" tone="amber" value=cards.in_progress label="In progress" %}</div>
+  <div class="col-6 col-xl">{% include "partials/stat_card.html" with icon="bi-check2-circle" tone="green" value=cards.completed label="Completed" %}</div>
+  <div class="col-12 col-xl">{% include "partials/stat_card.html" with icon="bi-award" value=cards.certificates label="Certificates earned" %}</div>
+</div>
+
+{% if unread %}<div class="alert alert-info d-flex justify-content-between align-items-center"><span><i class="bi bi-bell me-2"></i><strong>{{ unread.0.title }}</strong> {{ unread.0.message }}</span><a class="alert-link" href="{% url 'engagement:notification_open' unread.0.pk %}">Open</a></div>{% endif %}
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <h2 class="h5 mb-3">My enrolled courses</h2>
+    <div class="row g-3 mb-4">
+      {% for e in enrollments %}<div class="col-md-6">{% include "partials/enrollment_card.html" %}</div>
+      {% empty %}<div class="col-12"><div class="empty"><i class="bi bi-journal-plus"></i>You haven’t enrolled in any course yet.<div class="mt-2"><a class="btn btn-sm btn-primary" href="{% url 'courses:list' %}">Browse courses</a></div></div></div>{% endfor %}
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h5 mb-0">Available courses</h2><a href="{% url 'courses:list' %}">See all</a></div>
+    <div class="row g-3 mb-4">
+      {% for course in available %}<div class="col-md-6">{% include "partials/course_card.html" %}</div>
+      {% empty %}<div class="col-12"><div class="empty"><i class="bi bi-emoji-smile"></i>You’re enrolled in every available course. Nice work!</div></div>{% endfor %}
+    </div>
+
+    <h2 class="h5 mb-3">My certificates</h2>
+    <div class="card mb-4"><div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>Course</th><th>Issued</th><th>Certificate ID</th><th></th></tr></thead><tbody>
+      {% for c in certificates %}<tr><td>{{ c.course.title }}</td><td>{{ c.issue_date|date:"d M Y" }}</td><td><code>{{ c.certificate_id }}</code></td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'certificates:download' c.certificate_id %}"><i class="bi bi-download me-1"></i>PDF</a></td></tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No certificates yet. Pass a final quiz to earn one.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card mb-3"><div class="card-header">Overall progress</div><div class="card-body text-center">
+      <div style="position:relative;height:190px;max-width:190px;margin:auto"><canvas id="overallChart" aria-label="Lessons completed versus remaining" role="img"></canvas></div>
+      <div class="h3 mt-2 mb-0">{{ overall_percent }}%</div><div class="small text-muted">{{ lessons_done }} of {{ lessons_total }} lessons completed</div></div></div>
+    <div class="card mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between"><div><div class="small text-muted">Level</div><div class="h3 mb-0">{{ level.level }}</div></div><div class="text-end"><div class="small text-muted">XP</div><div class="h3 mb-0">{{ level.xp }}</div></div></div>
+      <div class="my-2">{% include "partials/progress.html" with percent=level.percent %}</div>
+      <div class="small text-muted d-flex justify-content-between"><span>{{ level.into }}/{{ level.next_at }} XP to next level</span><span>{{ badge_count }} badge{{ badge_count|pluralize }}</span></div>
+      <div class="mt-2 d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="{% url 'engagement:achievements' %}">Achievements</a><a class="btn btn-sm btn-outline-secondary" href="{% url 'engagement:leaderboard' %}">{% if rank %}Rank #{{ rank }}{% else %}Leaderboard{% endif %}</a></div></div></div>
+    <div class="card mb-3"><div class="card-header">Learning activity</div><div class="list-group list-group-flush">
+      {% for e in recent_courses %}<a class="list-group-item list-group-item-action bg-transparent" href="{% url 'enrollments:learn' e.course.slug %}"><div class="small text-muted">Recently accessed</div>{{ e.course.title }}<div class="small text-muted">{{ e.last_accessed_at|timesince }} ago</div></a>{% endfor %}
+      {% for p in recent_lessons %}<div class="list-group-item bg-transparent"><div class="small text-muted">Lesson completed</div>{{ p.lesson.title }}<div class="small text-muted">{{ p.lesson.course.title }} · {{ p.completed_at|timesince }} ago</div></div>{% endfor %}
+      {% for a in recent_quizzes %}<a class="list-group-item list-group-item-action bg-transparent" href="{% url 'assessments:result' a.pk %}"><div class="small text-muted">Quiz result</div>{{ a.quiz.course.title }}<div class="small"><span class="badge text-bg-{% if a.is_passed %}success{% else %}danger{% endif %}">{{ a.percentage }}%</span> {% if a.is_passed %}passed{% else %}not passed{% endif %}</div></a>{% endfor %}
+      {% if not recent_courses and not recent_lessons and not recent_quizzes %}<div class="list-group-item bg-transparent text-muted text-center py-4">Your activity will show up here.</div>{% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+{% load static %}{{ chart|json_script:"overall-data" }}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script>
+(function () {
+  var d = JSON.parse(document.getElementById("overall-data").textContent);
+  var chart = new Chart(document.getElementById("overallChart"), {
+    type: "doughnut",
+    data: { labels: ["Completed", "Remaining"], datasets: [{ data: [d.done, d.remaining || (d.done ? 0 : 1)], backgroundColor: ["#06B6D4", "rgba(148,163,184,.3)"], borderWidth: 0 }] },
+    options: { cutout: "72%", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+})();
+</script>
+{% endblock %}

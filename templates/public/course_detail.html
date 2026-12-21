@@ -1,0 +1,62 @@
+{% extends base_layout %}{% load lms_extras %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'courses:list' %}">Courses</a></li><li class="breadcrumb-item active">{{ course.title }}</li></ol></nav>
+{% if not course.is_available %}<div class="alert alert-warning">This course is {% if course.is_archived %}archived{% else %}unpublished{% endif %}; only administrators can see this page.</div>{% endif %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card overflow-hidden mb-4">{% include "partials/thumb.html" %}
+      <div class="card-body">
+        <span class="badge text-bg-info mb-2">{{ course.get_category_display }}</span>
+        <h1 class="h2">{{ course.title }}</h1>
+        <div class="text-muted small d-flex flex-wrap gap-3 mb-3"><span><i class="bi bi-person me-1"></i>{{ course.instructor_name }}</span><span><i class="bi bi-clock me-1"></i>{{ course.duration|duration_fmt }}</span><span><i class="bi bi-collection-play me-1"></i>{{ lessons|length }} lessons</span></div>
+        {{ course.description|linebreaks }}
+      </div>
+    </div>
+    {% if course.objectives_list %}<div class="card mb-4"><div class="card-header">What you will learn</div><ul class="list-group list-group-flush">{% for o in course.objectives_list %}<li class="list-group-item bg-transparent"><i class="bi bi-check2-circle text-success me-2"></i>{{ o }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="card"><div class="card-header">Course content</div>
+      {% for lesson in lessons %}<div class="lesson-item"><span class="num">{{ forloop.counter }}</span><div class="flex-grow-1"><div class="fw-semibold">{{ lesson.title }}</div>{% if lesson.description %}<div class="small text-muted">{{ lesson.description }}</div>{% endif %}</div>{% if not lesson.is_required %}<span class="badge text-bg-secondary">Optional</span>{% endif %}{% if lesson.video_url %}<i class="bi bi-play-circle text-muted" title="Video"></i>{% endif %}</div>
+      {% empty %}<div class="empty border-0">No lessons yet.</div>{% endfor %}
+      {% if quiz %}<div class="lesson-item"><span class="num"><i class="bi bi-patch-question"></i></span><div class="flex-grow-1"><div class="fw-semibold">{{ quiz.title }}</div><div class="small text-muted">{{ quiz.question_count }} questions · pass mark {{ quiz.passing_percentage }}%{% if quiz.time_limit %} · {{ quiz.time_limit }} min{% endif %}</div></div></div>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-4"><div class="card position-sticky" style="top:5rem"><div class="card-body">
+    {% if enrollment %}<p class="text-muted">You are enrolled in this course.</p><a class="btn btn-primary w-100" href="{% url 'enrollments:learn' course.slug %}">Continue learning</a>
+    {% elif user.is_authenticated and user.is_lms_admin %}<a class="btn btn-primary w-100 mb-2" href="{% url 'courses:manage_detail' course.pk %}">Manage this course</a>
+    {% elif user.is_authenticated %}
+<form method="post"
+      action="{% url 'enrollments:enroll' course.slug %}">
+    {% csrf_token %}
+
+    {% if course.enrollment_password_hash %}
+        <div class="mb-3">
+            <label for="enrollment_password" class="form-label">
+                Course Enrollment Password
+            </label>
+
+            <input
+                type="password"
+                name="enrollment_password"
+                id="enrollment_password"
+                class="form-control"
+                placeholder="Enter enrollment password"
+                autocomplete="off"
+                required
+            >
+
+            <small class="text-muted">
+                Enter the password provided by your administrator.
+            </small>
+        </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary w-100">
+        Enroll Now
+    </button>
+</form>
+
+    {% else %}<a class="btn btn-primary btn-lg w-100 mb-2" href="{% url 'accounts:login' %}?next={{ course.get_absolute_url|urlencode }}">Log in to enroll</a><a class="btn btn-outline-secondary w-100" href="{% url 'accounts:register' %}">Create an account</a>{% endif %}
+    <hr><ul class="list-unstyled small text-muted mb-0"><li class="mb-2"><i class="bi bi-collection-play me-2"></i>{{ lessons|length }} lessons</li><li class="mb-2"><i class="bi bi-clock me-2"></i>{{ course.duration|duration_fmt }} of content</li>{% if quiz %}<li class="mb-2"><i class="bi bi-patch-question me-2"></i>Final quiz, pass mark {{ quiz.passing_percentage }}%</li><li><i class="bi bi-award me-2"></i>Certificate on completion</li>{% endif %}</ul>
+  </div></div></div>
+</div>
+{% endblock %}

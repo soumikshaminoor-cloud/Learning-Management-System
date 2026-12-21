@@ -1,0 +1,9 @@
+Django>=5.2,<5.3
+reportlab>=4.0
+Pillow>=10.0
+python-dotenv>=1.0
+whitenoise>=6.6
+
+# Optional, for production:
+# psycopg[binary]>=3.1   # PostgreSQL driver (set DB_ENGINE=postgresql)
+# gunicorn>=22.0         # WSGI server

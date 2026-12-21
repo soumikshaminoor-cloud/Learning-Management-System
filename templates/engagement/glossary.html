@@ -1,0 +1,9 @@
+{% extends base_layout %}
+{% block title %}Security glossary{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Security glossary</h1><p>Plain-English definitions of common cybersecurity terms.</p></div></div>
+<form class="card card-body mb-3" method="get"><div class="row g-2"><div class="col-md-10"><label class="visually-hidden" for="q">Search</label><input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Search terms or definitions…"></div><div class="col-md-2 d-grid"><button class="btn btn-primary">Search</button></div></div></form>
+<div class="mb-3 d-flex flex-wrap gap-1"><a class="btn btn-sm {% if not letter %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?">All</a>{% for l in letters %}<a class="btn btn-sm {% if l == letter %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?letter={{ l }}">{{ l }}</a>{% endfor %}</div>
+<div class="row g-3">{% for t in terms %}<div class="col-md-6"><div class="card h-100"><div class="card-body"><div class="d-flex justify-content-between gap-2"><h2 class="h6 mb-1">{{ t.term }}</h2>{% if t.category %}<span class="badge text-bg-secondary align-self-start">{{ t.category }}</span>{% endif %}</div><p class="mb-0 small text-muted">{{ t.definition }}</p></div></div></div>
+{% empty %}<div class="col-12"><div class="empty"><i class="bi bi-book"></i>No terms found.</div></div>{% endfor %}</div>
+{% endblock %}
